@@ -25,10 +25,7 @@ SESSIONS = {
     "A": ({"1", "2"}, "#00798c", "Сессия A (2026-10-31, вечер)"),
     "B": ({"3"}, "#d1495b", "Сессия B (2026-11-01, сообщено: Kimi K2.8)"),
     "C": ({"4"}, "#2e8540", "Сессия C (2026-11-05, Kimi по API, ZCode)"),
-    "D": ({"6"}, "#7b4fb3", "Сессия D (2026-12-02, Claude Opus 5.5)"),
 }
-# Символов на токен для подписи легенды: русский текст ~3.5, английский (сессия D) ~4.0
-CHARS_PER_TOKEN = {"A": 3.5, "B": 3.5, "C": 3.5, "D": 4.0}
 
 
 def load(path):
@@ -72,7 +69,7 @@ def main():
         x_line = np.linspace(0, x.max() * 1.15, 200)
         a, b, r2, res, band = fit_with_band(x, y, x_line)
         ax.scatter(x, y, s=95, color=color, zorder=3,
-                   label=f"{label}: {1 / b:.1f} симв/с ≈ {1 / b / CHARS_PER_TOKEN[name]:.0f} ток/с")
+                   label=f"{label}: {1 / b:.1f} симв/с ≈ {1 / b / 3.5:.0f} ток/с")
         ax.plot(x_line, a + b * x_line, color=color, lw=2, alpha=0.85,
                 label=f"  dt = {a:.1f} + {b * 1000:.1f}·L   (R² = {r2:.3f})")
         if band.any():
@@ -83,7 +80,7 @@ def main():
                         xytext=(8, -14), fontsize=9, color=color)
     ax.set_xlabel("Длина нагрузки L, символов")
     ax.set_ylabel("Время заезда dt, секунды")
-    ax.set_title("Время генерации против длины нагрузки — четыре сессии, четыре прямые")
+    ax.set_title("Время генерации против длины нагрузки — три сессии, три прямые")
     ax.legend(loc="upper left", fontsize=9)
     ax.grid(alpha=0.3)
     ax.set_xlim(left=0)

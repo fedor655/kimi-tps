@@ -10,8 +10,6 @@
 
   сессия A (2026-10-31, вечер)   — эксперименты 1 и 2, 5 точек
   сессия B (2026-11-01, ночь, сообщено: Kimi K2.8) — эксперимент 3, 3 точки
-  сессия C (2026-11-05, Kimi по API, ZCode)        — эксперимент 4, 9 точек
-  сессия D (2026-12-02, Claude Opus 5.5, для сравнения) — эксперимент 6, 3 точки
 
 Запуск:  python analysis/analyze.py
 """
@@ -27,7 +25,6 @@ SESSIONS = {
     "A (2026-10-31, вечер, десктопный клиент)": {"1", "2"},
     "B (2026-11-01, ночь, сообщено: Kimi K2.8)": {"3"},
     "C (2026-11-05, Kimi по API, агент ZCode)": {"4"},
-    "D (2026-12-02, Claude Opus 5.5, приложение claude.ai)": {"6"},
 }
 
 # Эксперимент 5 — серия на повторяющемся тексте: в регрессию не входит
@@ -38,9 +35,6 @@ REPETITION_EXPERIMENT = "5"
 # Сессия C дополнительно привела измерение реальным BPE-токенизатором
 # (мультиязычный, из кеша HF; прокси для токенизатора Kimi): 2.81 симв/токен.
 CHARS_PER_TOKEN = (2.8, 3.0, 3.5, 4.0)
-# Сессия D писала английский текст: для английской прозы типично 3.5..4.3 симв/токен.
-CHARS_PER_TOKEN_EN = (3.5, 4.0, 4.3)
-ENGLISH_EXPERIMENTS = {"6"}
 
 
 def load(path):
@@ -88,10 +82,7 @@ def report(name, rows):
     print(f"  свободный член  = {a:.2f} с (накладные расходы на заезд)")
     print(f"  R^2             = {r2:.4f}")
     print(f"  скорость потока = {cps:.1f} ± {cps_err:.1f} символов/с")
-    english = all(r["experiment"] in ENGLISH_EXPERIMENTS for r in rows)
-    if english:
-        print("  (текст нагрузок английский — свой диапазон симв/токен)")
-    for cpt in (CHARS_PER_TOKEN_EN if english else CHARS_PER_TOKEN):
+    for cpt in CHARS_PER_TOKEN:
         print(f"    при {cpt} симв/токен: {cps / cpt:.1f} ± {cps_err / cpt:.1f} ток/с")
     return cps, cps_err, a
 
